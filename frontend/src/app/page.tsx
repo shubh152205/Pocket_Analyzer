@@ -6,6 +6,7 @@ import { Shield, Upload, Play, Download, Trash2, Plus, AlertCircle, Activity, Ba
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
+  const [useDefault, setUseDefault] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -30,6 +31,7 @@ export default function Home() {
     setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       setFile(e.dataTransfer.files[0]);
+      setUseDefault(false);
     }
   };
 
@@ -50,13 +52,16 @@ export default function Home() {
   };
 
   const analyze = async () => {
-    if (!file) return;
+    if (!file && !useDefault) return;
     setIsAnalyzing(true);
     setReport(null);
     setDownloadId(null);
 
     const formData = new FormData();
-    formData.append('file', file);
+    if (file) {
+      formData.append('file', file);
+    }
+    formData.append('useDefault', useDefault.toString());
     formData.append('rules', JSON.stringify(rules));
 
     try {
@@ -133,6 +138,7 @@ export default function Home() {
                   onChange={(e) => {
                     if (e.target.files && e.target.files.length > 0) {
                       setFile(e.target.files[0]);
+                      setUseDefault(false);
                     }
                   }}
                 />
@@ -145,6 +151,11 @@ export default function Home() {
                       <p className="font-medium text-indigo-300">{file.name}</p>
                       <p className="text-sm text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                     </div>
+                  ) : useDefault ? (
+                    <div>
+                      <p className="font-medium text-indigo-300">test_dpi.pcap</p>
+                      <p className="text-sm text-gray-500">Demo Project Capture</p>
+                    </div>
                   ) : (
                     <>
                       <p className="font-medium">Drag & Drop your <span className="text-indigo-400">.pcap</span> file here</p>
@@ -152,6 +163,14 @@ export default function Home() {
                     </>
                   )}
                 </div>
+              </div>
+              <div className="mt-4 flex justify-center">
+                <button 
+                  onClick={() => { setUseDefault(true); setFile(null); }}
+                  className="text-sm text-indigo-400 hover:text-indigo-300 underline underline-offset-4 decoration-indigo-500/30 transition-colors"
+                >
+                  Or click here to load the default project demo PCAP
+                </button>
               </div>
             </div>
 
@@ -211,9 +230,9 @@ export default function Home() {
 
             <button
               onClick={analyze}
-              disabled={!file || isAnalyzing}
+              disabled={(!file && !useDefault) || isAnalyzing}
               className={`w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center transition-all duration-300 ${
-                !file || isAnalyzing 
+                (!file && !useDefault) || isAnalyzing 
                   ? 'bg-white/5 text-gray-500 cursor-not-allowed' 
                   : 'bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transform hover:-translate-y-1'
               }`}

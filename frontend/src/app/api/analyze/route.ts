@@ -11,9 +11,10 @@ const execFileAsync = promisify(execFile);
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
-    const file = formData.get('file') as File;
+    const useDefault = formData.get('useDefault') === 'true';
+    let file = formData.get('file') as File | null;
     
-    if (!file) {
+    if (!file && !useDefault) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
@@ -23,9 +24,6 @@ export async function POST(req: NextRequest) {
       try { rules = JSON.parse(rulesStr); } catch (e) {}
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
     // Create a temp directory if it doesn't exist
     const tmpDir = path.join(process.cwd(), 'tmp');
     if (!fs.existsSync(tmpDir)) {
@@ -33,10 +31,20 @@ export async function POST(req: NextRequest) {
     }
 
     const id = crypto.randomUUID();
-    const inputFilePath = path.join(tmpDir, `${id}_in.pcap`);
+    let inputFilePath = '';
     const outputFilePath = path.join(tmpDir, `${id}_out.pcap`);
 
-    await writeFile(inputFilePath, buffer);
+    if (useDefault) {
+      inputFilePath = path.join(process.cwd(), '../test_dpi.pcap');
+      if (!fs.existsSync(inputFilePath)) {
+        return NextResponse.json({ error: 'Default test_dpi.pcap not found in the root directory.' }, { status: 404 });
+      }
+    } else if (file) {
+      const bytes = await file.arrayBuffer();
+      const buffer = Buffer.from(bytes);
+      inputFilePath = path.join(tmpDir, `${id}_in.pcap`);
+      await writeFile(inputFilePath, buffer);
+    }
 
     // Prepare arguments
     // dpi_engine <input.pcap> <output.pcap> [options]
