@@ -1,0 +1,21 @@
+# Build artifacts
+build/
+*.exe
+dpi_engine
+
+# Temp files
+*.pcap
+!test_dpi.pcap
+build_err.txt
+build_error.txt
+build_log.txt
+tmp/
+
+# OS files
+.DS_Store
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
