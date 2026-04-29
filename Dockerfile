@@ -41,6 +41,9 @@ RUN apt-get update && apt-get install -y libpcap0.8 && rm -rf /var/lib/apt/lists
 # Copy the compiled C++ engine from Stage 1
 COPY --from=cpp-builder /app/dpi_engine /app/dpi_engine
 
+# Copy the default test PCAP for the demo feature
+COPY test_dpi.pcap /app/test_dpi.pcap
+
 # Setup the frontend directory
 WORKDIR /app/frontend
 
