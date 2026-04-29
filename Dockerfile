@@ -43,6 +43,7 @@ COPY --from=cpp-builder /app/dpi_engine /app/dpi_engine
 
 # Copy the default test PCAP for the demo feature
 COPY test_dpi.pcap /app/test_dpi.pcap
+COPY test_dpi.pcap /app/frontend/test_dpi.pcap
 
 # Setup the frontend directory
 WORKDIR /app/frontend

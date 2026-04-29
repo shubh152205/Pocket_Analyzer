@@ -35,9 +35,24 @@ export async function POST(req: NextRequest) {
     const outputFilePath = path.join(tmpDir, `${id}_out.pcap`);
 
     if (useDefault) {
-      inputFilePath = path.join(process.cwd(), '../test_dpi.pcap');
-      if (!fs.existsSync(inputFilePath)) {
-        return NextResponse.json({ error: 'Default test_dpi.pcap not found in the root directory.' }, { status: 404 });
+      const possiblePaths = [
+        path.join(process.cwd(), '../test_dpi.pcap'),
+        path.join(process.cwd(), 'test_dpi.pcap'),
+        path.join(process.cwd(), 'frontend/test_dpi.pcap')
+      ];
+      
+      for (const p of possiblePaths) {
+        if (fs.existsSync(p)) {
+          inputFilePath = p;
+          break;
+        }
+      }
+
+      if (!inputFilePath) {
+        return NextResponse.json({ 
+          error: 'Default test_dpi.pcap not found.',
+          debug: { cwd: process.cwd(), checked: possiblePaths }
+        }, { status: 404 });
       }
     } else if (file) {
       const bytes = await file.arrayBuffer();
